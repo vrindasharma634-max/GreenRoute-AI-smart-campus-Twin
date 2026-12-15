@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name }} — Smart Campus Mobility Digital Twin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div id="appLayout" class="app-layout">
+    <!-- Collapsible Sidebar (13 Campus Mobility Pages) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-wrap">
+          <div class="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">GreenRoute AI</div>
+            <div class="brand-sub">Smart Campus Twin</div>
+          </div>
+        </div>
+        <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" title="Collapse Sidebar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-section-label">Digital Twin</div>
+        <button class="nav-item active" data-view="dashboard" title="Campus Overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span class="nav-label">Campus Overview</span>
+        </button>
+        <button class="nav-item" data-view="digital-twin" title="Campus Mobility Digital Twin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          <span class="nav-label">Mobility Digital Twin</span>
+        </button>
+        <button class="nav-item" data-view="navigation" title="Student Navigation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          <span class="nav-label">Student Navigation</span>
+        </button>
+
+        <div class="nav-section-label">Campus AI &amp; XAI</div>
+        <button class="nav-item" data-view="predictions" title="Predictive Mobility">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          <span class="nav-label">Predictive Mobility</span>
+        </button>
+        <button class="nav-item" data-view="explain" title="Explainable AI">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="nav-label">Explainable AI</span>
+        </button>
+        <button class="nav-item" data-view="simulator" title="Campus Scenario Lab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          <span class="nav-label">Campus Scenario Lab</span>
+        </button>
+
+        <div class="nav-section-label">Campus Operations</div>
+        <button class="nav-item" data-view="safety" title="Pedestrian Safety">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="nav-label">Pedestrian Safety</span>
+        </button>
+        <button class="nav-item" data-view="events" title="Campus Events">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span class="nav-label">Campus Events</span>
+        </button>
+        <button class="nav-item" data-view="disruptions" title="Disruption Manager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          <span class="nav-label">Disruption Manager</span>
+        </button>
+        <button class="nav-item" data-view="shuttles" title="Shuttle Intelligence">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M6 20h12"/><circle cx="7" cy="16" r="1"/><circle cx="17" cy="16" r="1"/></svg>
+          <span class="nav-label">Shuttle Intelligence</span>
+        </button>
+        <button class="nav-item" data-view="reports" title="Community Reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="nav-label">Community Reports</span>
+        </button>
+
+        <div class="nav-section-label">Insights &amp; Config</div>
+        <button class="nav-item" data-view="analytics" title="Analytics and Reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span class="nav-label">Analytics &amp; Reports</span>
+        </button>
+        <button class="nav-item" data-view="settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="pulse-dot"></span>
+        <span class="sidebar-footer-text">Simulated Campus Twin • 7 Models</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="breadcrumb">
+              <span>GreenRoute AI</span>
+              <span>/</span>
+              <span id="breadcrumbCurrent" style="color:var(--emerald);font-weight:600;">Campus Overview</span>
+            </div>
+            <h1 id="pageTitle" class="page-title">Campus Mobility Intelligence</h1>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="engine-status-pill">
+            <span class="dot-live"></span>
+            <span id="aiEngineText">AI Engine Active</span>
+          </div>
+
+          <select id="globalDateFilter" class="topbar-select" title="Live Telemetry or Historical Date">
+            <option value="">Live Now (Real-Time)</option>
+          </select>
+
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="globalRoadSearch" placeholder="Search campus or road (Enter)..." autocomplete="off" />
+            <div id="roadSearchResults" class="search-results-dropdown hidden"></div>
+          </div>
+
+          <div style="position:relative;">
+            <button id="notifBtn" class="icon-btn" title="Campus Alerts">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="notifBadge" class="notif-count">0</span>
+            </button>
+            <div id="notifPopover" class="notif-popover hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:12.5px;">Campus Alerts &amp; Disruptions</strong>
+                <button class="btn btn-ghost btn-sm" onclick="navigateTo('disruptions')">Manage</button>
+              </div>
+              <div id="notifList" class="feed-list"></div>
+            </div>
+          </div>
+
+          <div class="user-chip">
+            <div class="user-avatar" id="userAvatar">{{ (user.username[0] | upper) if user else 'A' }}</div>
+            <div class="user-meta">
+              <strong id="userDisplayName">{{ user.username if user else 'admin' }}</strong>
+              <span id="userRoleLabel">{{ user.role if user else 'admin' }}</span>
+            </div>
+          </div>
+          <button id="logoutBtn" class="btn btn-ghost btn-sm">Sign Out</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ==================== 1. CAMPUS OVERVIEW ==================== -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="hero-banner">
+            <div>
+              <div class="hero-badge-row">
+                <span class="hero-pill"><span class="pulse-dot"></span> <span id="heroModelStatus">7 Campus ML Models Online</span></span>
+                <span class="hero-pill" id="activeCampusBadge">Demo University Campus</span>
+                <span class="hero-pill" id="heroPeakChip">Peak Window: —</span>
+                <button id="resetCampusBtn" class="hero-pill hidden" style="cursor:pointer;background:rgba(255,255,255,0.2);">Reset Default Campus</button>
+              </div>
+              <h2 class="hero-title">Campus Mobility Intelligence</h2>
+              <p class="hero-subtitle">Schedule-aware crowd forecasting, accessibility routing &amp; safety insights.</p>
+              <div class="hero-actions">
+                <button class="btn btn-emerald" onclick="navigateTo('digital-twin')">Open Digital Twin</button>
+                <button class="btn btn-secondary" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="navigateTo('navigation')">Student Navigation</button>
+                <button class="btn btn-secondary" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2);" onclick="navigateTo('simulator')">Scenario Lab</button>
+              </div>
+            </div>
+            <div class="hero-map-frame">
+              <div id="dashPreviewMap" class="map-container hero-mini"></div>
+              <span class="hero-map-tag">Live Campus Network Preview</span>
+            </div>
+          </div>
+
+          <!-- 6 Visual KPI Cards -->
+          <div class="kpi-strip-6">
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Mobility Status</span><span class="kpi-icon-box emerald"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span></div>
+              <div class="kpi-mid"><span class="kpi-value" id="kpiCongVal">—</span><span class="kpi-trend up-warn" id="kpiCongStatus">—</span></div>
+              <div class="sparkline-box" id="sparkCong"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Crowd Flow</span><span class="kpi-icon-box emerald"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+              <div class="kpi-mid"><span class="kpi-value" id="kpiFlowVal">—</span><span class="kpi-trend up-good" id="kpiPeakLabel">Peak</span></div>
+              <div class="sparkline-box" id="sparkFlow"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">High-Risk Zones</span><span class="kpi-icon-box red"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg></span></div>
+              <div class="kpi-mid"><span class="kpi-value" id="kpiRiskVal">—</span><span class="kpi-trend up-bad" id="kpiRiskShare">—</span></div>
+              <div class="sparkline-box" id="sparkRisk"></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Parking Free</span><span class="kpi-icon-box emerald"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></span></div>
+              <div class="kpi-mid"><span class="kpi-value" id="kpiParkVal">—</span><span class="kpi-trend up-good" id="kpiParkSpaces">—</span></div>
+              <div class="progress-track" style="margin-top:8px;"><div id="kpiParkBar" class="progress-fill" style="width:0%;background:var(--emerald);"></div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Active Disruptions</span><span class="kpi-icon-box amber"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span></div>
+              <div class="kpi-mid"><span class="kpi-value" id="kpiDisruptVal">—</span><span class="kpi-trend up-warn" id="kpiEventsChip">— events</span></div>
+              <div class="muted-xs" style="margin-top:4px;">Live route exclusions</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Model Accuracy</span><span class="kpi-icon-box emerald"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span></div>
+              <div class="kpi-mid"><span class="kpi-value" id="kpiModelAcc">—</span><span class="kpi-trend up-good" id="kpiModelR2">R² —</span></div>
+              <div class="muted-xs" style="margin-top:4px;">Temporal validation</div>
+            </div>
+          </div>
+
+          <!-- Interactive Overview Campus Map -->
+          <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px;">
+            <div class="map-stage" style="border:none;border-radius:0;">
+              <div class="map-overlay-toolbar">
+                <div class="btn-pill-group" id="ovMapModeBtns">
+                  <button class="btn btn-sm active" data-mode="traffic">Traffic &amp; Crowd</button>
+                  <button class="btn btn-sm" data-mode="risk">Safety Zones</button>
+                  <button class="btn btn-sm" data-mode="routes">Safer Route</button>
+                </div>
+                <select id="ovMapHour" class="topbar-select">
+                  <option value="">Latest</option>
+                  <option value="9">09:00 Rush</option>
+                  <option value="13">13:00 Lunch</option>
+                  <option value="17">17:00 Exit</option>
+                  <option value="21">21:00 Quiet</option>
+                </select>
+                <select id="ovBasemapSelect" class="topbar-select" title="Live Map Layer">
+                  <option value="traffic" selected>Google Live Traffic</option>
+                  <option value="hybrid">Google Satellite</option>
+                  <option value="roadmap">Google Roadmap</option>
+                  <option value="osm">OpenStreetMap</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="navigateTo('digital-twin')">Digital Twin Studio</button>
+              </div>
+              <div id="overviewCampusMap" class="map-container"></div>
+              <div class="map-overlay-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:12.5px;" id="ovSelRoadName">Click any campus path</strong>
+                  <span class="badge badge-low" id="ovSelTrafficBadge">Live</span>
+                </div>
+                <div class="form-grid" style="gap:8px;margin-bottom:6px;">
+                  <div style="background:var(--bg-canvas);padding:6px 8px;border-radius:6px;"><div class="muted-xs">Congestion</div><strong class="tabular" id="ovSelCongScore">—</strong></div>
+                  <div style="background:var(--bg-canvas);padding:6px 8px;border-radius:6px;"><div class="muted-xs">Risk Status</div><strong class="tabular" id="ovSelRiskStatus">—</strong></div>
+                </div>
+                <div class="muted-xs" id="ovSelMetricsLine">Click a road or building on the campus map.</div>
+              </div>
+            </div>
+            <div class="map-legend-bar">
+              <span class="legend-item"><span class="legend-dot" style="background:#17A673;"></span> Low Flow</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#F5A623;"></span> Moderate</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#F97316;"></span> High</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#E55353;"></span> Critical / Blocked</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#123C32;"></span> Campus Buildings</span>
+            </div>
+          </div>
+
+          <div class="grid-12-asym">
+            <div class="card">
+              <div class="card-header"><div><h3 class="card-title">Peak Campus Mobility Hours</h3><p class="card-subtitle">Hourly congestion &amp; safety risk profile</p></div></div>
+              <div class="chart-wrap"><canvas id="dashTrendChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h3 class="card-title">Congestion Split</h3><p class="card-subtitle">Network regime distribution</p></div></div>
+              <div class="chart-wrap"><canvas id="dashCongDistChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Upcoming Campus Events</h3><button class="btn btn-ghost btn-sm" onclick="navigateTo('events')">Events</button></div>
+              <div id="ovEventsFeed" class="feed-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Active Disruptions</h3><button class="btn btn-ghost btn-sm" onclick="navigateTo('disruptions')">Manage</button></div>
+              <div id="ovDisruptFeed" class="feed-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Recent Community Reports</h3><button class="btn btn-ghost btn-sm" onclick="navigateTo('reports')">Reports</button></div>
+              <div id="ovReportsFeed" class="feed-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. CAMPUS MOBILITY DIGITAL TWIN ==================== -->
+        <section id="view-digital-twin" class="view-panel">
+          <div class="card" style="padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div class="layer-chip-row" id="twinLayerChips">
+              <label class="layer-chip active"><input type="checkbox" checked data-layer="buildings" class="hidden" /> Buildings</label>
+              <label class="layer-chip active"><input type="checkbox" checked data-layer="crowd" class="hidden" /> Crowd &amp; Traffic</label>
+              <label class="layer-chip"><input type="checkbox" data-layer="risk" class="hidden" /> Risk Zones</label>
+              <label class="layer-chip active"><input type="checkbox" checked data-layer="disruptions" class="hidden" /> Blocked Paths</label>
+              <label class="layer-chip active"><input type="checkbox" checked data-layer="parking" class="hidden" /> Parking</label>
+              <label class="layer-chip active"><input type="checkbox" checked data-layer="shuttles" class="hidden" /> Shuttles</label>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="twinBasemapSelect" class="topbar-select" title="Google Maps Layer">
+                <option value="traffic" selected>Google Live Traffic</option>
+                <option value="hybrid">Google Satellite</option>
+                <option value="roadmap">Google Roadmap</option>
+                <option value="osm">OpenStreetMap</option>
+              </select>
+              <select id="twinScenarioSelect" class="topbar-select">
+                <option value="normal">Normal Academic Day</option>
+                <option value="fest">College Fest Surge</option>
+                <option value="exam">Examination Release</option>
+                <option value="rain">Heavy Rain</option>
+              </select>
+              <button id="twinLiveSyncBtn" class="btn btn-secondary btn-sm" title="Auto-refresh live campus telemetry every 10s">Live Sync: Off</button>
+              <button id="twinLocateBtn" class="btn btn-secondary btn-sm" title="Center map on current GPS location">Locate Me</button>
+              <button id="twinAnimateBtn" class="btn btn-emerald btn-sm">Play Flow Sim</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div class="map-stage" style="border:none;">
+              <div id="digitalTwinMap" class="map-container tall"></div>
+
+              <div class="twin-time-dock">
+                <strong style="font-size:12px;">Schedule Time: <span id="twinHourLabel" style="color:var(--mint);">09:00</span></strong>
+                <input type="range" id="twinHourSlider" min="7" max="21" value="9" style="width:170px;" />
+                <span class="muted-xs" style="color:#C7DDD4;" id="twinClassesLabel">28 classes • 1,650 moving</span>
+              </div>
+
+              <div class="map-overlay-card" id="twinInspectorCard">
+                <div id="twinInspectorBody">
+                  <div class="muted-xs" style="font-weight:700;margin-bottom:4px;">DIGITAL TWIN INSPECTOR</div>
+                  <div class="muted">Click any campus building, walkway, road, parking lot, or shuttle stop.</div>
+                </div>
+              </div>
+            </div>
+            <div class="map-legend-bar">
+              <span class="legend-item"><span class="legend-dot" style="background:#17A673;"></span> Low Crowd / Shuttle SH1</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#F5A623;"></span> Moderate Crowd</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#E55353;"></span> Overcrowded / Blocked</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span> Shuttle SH2</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. STUDENT NAVIGATION (ACCESSIBILITY-AWARE) ==================== -->
+        <section id="view-navigation" class="view-panel">
+          <div class="card" style="padding:0;overflow:hidden;margin-bottom:16px;">
+            <div class="map-stage" style="border:none;">
+              <div class="map-floating-controls">
+                <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;color:var(--forest);">Accessibility-Aware Campus Nav</div>
+                <form id="routeOptimizeForm">
+                  <div class="form-group"><label for="rtStart">Starting Building</label><select id="rtStart"></select></div>
+                  <div class="form-group"><label for="rtEnd">Destination Building</label><select id="rtEnd"></select></div>
+                  <div class="form-group">
+                    <label>Preference</label>
+                    <div class="btn-pill-group" id="rtPrefButtons" style="width:100%;flex-wrap:wrap;">
+                      <button type="button" class="btn btn-sm" data-pref="fastest">Fastest</button>
+                      <button type="button" class="btn btn-sm" data-pref="less_crowded">Less Crowded</button>
+                      <button type="button" class="btn btn-sm" data-pref="safer">Safer</button>
+                      <button type="button" class="btn btn-sm" data-pref="accessible">Accessible</button>
+                      <button type="button" class="btn btn-sm active" data-pref="balanced">Balanced</button>
+                    </div>
+                    <input type="hidden" id="rtPref" value="balanced" />
+                  </div>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;margin-bottom:10px;cursor:pointer;">
+                    <input type="checkbox" id="rtAccessibleOnly" />
+                    Step-Free / Ramp-Only (Avoid Stairs)
+                  </label>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="rtAlgo">Solver</label>
+                      <select id="rtAlgo"><option value="dijkstra">Dijkstra</option><option value="astar">A* Search</option></select>
+                    </div>
+                    <div class="form-group">
+                      <label for="rtWeather">Weather</label>
+                      <select id="rtWeather"><option>Clear</option><option>Cloudy</option><option>Light Rain</option><option>Heavy Rain</option><option>Fog</option></select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="rtBasemapSelect">Map Layer</label>
+                    <select id="rtBasemapSelect"><option value="traffic" selected>Google Live Traffic</option><option value="hybrid">Google Satellite</option><option value="roadmap">Google Roadmap</option><option value="osm">OpenStreetMap</option></select>
+                  </div>
+                  <input type="hidden" id="rtHour" value="9" />
+                  <button type="submit" id="rtSubmitBtn" class="btn btn-emerald btn-block">Find Campus Routes</button>
+                </form>
+              </div>
+              <div id="routingMap" class="map-container tall"></div>
+            </div>
+            <div class="map-legend-bar">
+              <span class="legend-item"><span class="legend-dot" style="background:#2563EB;"></span> Fastest / Shortest</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#17A673;"></span> Safer Route</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#123C32;"></span> Selected / Accessible Route</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#E55353;"></span> Blocked by Disruption</span>
+            </div>
+          </div>
+
+          <div id="routeComparisonWrap">
+            <div class="empty-state">Choose starting &amp; destination buildings to compare routes with walking time, crowd level, and stairs/ramp accessibility.</div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. PREDICTIVE MOBILITY (SCHEDULE-AWARE + TRAFFIC) ==================== -->
+        <section id="view-predictions" class="view-panel">
+          <div class="grid-studio">
+            <div class="card">
+              <div class="card-header">
+                <div><h3 class="card-title">Schedule-Aware Prediction Studio</h3><p class="card-subtitle">5 / 15 / 30-min Crowd &amp; Congestion ML</p></div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="applyStudioPreset('rush')">Class Bell Peak</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="applyStudioPreset('rain')">Fest + Rain</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="applyStudioPreset('smooth')">Evening Quiet</button>
+              </div>
+              <form id="predictionStudioForm">
+                <div class="form-group"><label for="psRoad">Campus Corridor</label><select id="psRoad" required></select></div>
+                <div class="form-group"><label>Students Moving <span id="psMovVal" class="val-pill">1650</span></label><input type="range" id="psMoving" min="100" max="3200" step="50" value="1650" /></div>
+                <div class="form-grid">
+                  <div class="form-group"><label>Classes Starting <span id="psStartClsVal" class="val-pill">18</span></label><input type="range" id="psStartCls" min="0" max="35" value="18" /></div>
+                  <div class="form-group"><label>Classes Ending <span id="psEndClsVal" class="val-pill">16</span></label><input type="range" id="psEndCls" min="0" max="35" value="16" /></div>
+                </div>
+                <div class="form-group"><label>Event Attendance <span id="psEvAttVal" class="val-pill">450</span></label><input type="range" id="psEvAtt" min="0" max="1500" step="50" value="450" /></div>
+                <div class="form-group"><label>Road Occupancy <span id="psOccVal" class="val-pill">76%</span></label><input type="range" id="psOccupancy" min="5" max="99" value="76" /></div>
+                <div class="form-grid">
+                  <div class="form-group"><label>Vehicles <span id="psVehVal" class="val-pill">92</span></label><input type="range" id="psVehicles" min="2" max="180" value="92" /></div>
+                  <div class="form-group"><label>Speed <span id="psSpdVal" class="val-pill">14 km/h</span></label><input type="range" id="psSpeed" min="3" max="45" step="0.5" value="14" /></div>
+                </div>
+                <div class="form-grid">
+                  <div class="form-group"><label for="psWeather">Weather</label><select id="psWeather"><option>Clear</option><option>Cloudy</option><option>Light Rain</option><option>Heavy Rain</option><option>Fog</option></select></div>
+                  <div class="form-group"><label for="psEventType">Event Type</label><select id="psEventType"><option>None</option><option selected>College Fest</option><option>Examination</option><option>Seminar</option><option>Placement Drive</option></select></div>
+                </div>
+                <input type="hidden" id="psHour" value="9" />
+                <input type="hidden" id="psVisibility" value="750" />
+                <button type="submit" id="psRunBtn" class="btn btn-emerald btn-block">Run Schedule &amp; Traffic ML</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div><h3 class="card-title">Multi-Horizon Campus Forecast (5 / 15 / 30 min)</h3><p class="card-subtitle">Random Forest Schedule Demand + XGBoost Crowd &amp; Congestion</p></div>
+                <button id="psOpenXaiBtn" class="btn btn-primary btn-sm hidden" onclick="navigateTo('explain')">Inspect SHAP</button>
+              </div>
+              <div id="predictionStudioOutput">
+                <div class="empty-state">Adjust academic schedule sliders and click <strong>Run Schedule &amp; Traffic ML</strong>.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. EXPLAINABLE AI (SHAP) ==================== -->
+        <section id="view-explain" class="view-panel">
+          <div class="filter-bar">
+            <div class="form-group">
+              <label for="xaiModelMode">Model to Explain</label>
+              <select id="xaiModelMode">
+                <option value="schedule">Schedule Crowd Demand (SHAP)</option>
+                <option value="traffic">Traffic Congestion (SHAP)</option>
+                <option value="risk">Pedestrian Safety Risk (SHAP)</option>
+              </select>
+            </div>
+            <div class="form-group"><label for="xaiRoad">Corridor</label><select id="xaiRoad"></select></div>
+            <div class="form-group" style="min-width:95px;"><label for="xaiVehicles">Vehicles</label><input type="number" id="xaiVehicles" value="105" min="0" max="400" /></div>
+            <div class="form-group" style="min-width:95px;"><label for="xaiPedestrians">Pedestrians</label><input type="number" id="xaiPedestrians" value="165" min="0" max="600" /></div>
+            <div class="form-group" style="min-width:95px;"><label for="xaiOccupancy">Occ %</label><input type="number" id="xaiOccupancy" value="76" min="0" max="100" /></div>
+            <div class="form-group" style="min-width:95px;"><label for="xaiSpeed">Speed</label><input type="number" id="xaiSpeed" value="13" min="1" max="90" /></div>
+            <div class="form-group"><label for="xaiWeather">Weather</label><select id="xaiWeather"><option>Clear</option><option>Cloudy</option><option>Light Rain</option><option>Heavy Rain</option><option>Fog</option></select></div>
+            <button id="xaiExplainBtn" class="btn btn-emerald">Compute SHAP</button>
+          </div>
+
+          <div class="kpi-strip-6" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px;">
+            <div class="kpi-card"><div class="kpi-label">Predicted Class</div><div class="kpi-value" id="xaiSumClass">—</div></div>
+            <div class="kpi-card"><div class="kpi-label">Prediction Output</div><div class="kpi-value" id="xaiSumScore">—</div></div>
+            <div class="kpi-card"><div class="kpi-label">Corridor</div><div class="kpi-value" style="font-size:15.5px;" id="xaiSumRoad">—</div></div>
+            <div class="kpi-card"><div class="kpi-label">Engine</div><div class="kpi-value" style="font-size:15px;color:var(--emerald);" id="xaiSumMethod">TreeExplainer</div></div>
+          </div>
+
+          <div class="xai-driver-grid" id="xaiDriverCards"></div>
+          <div class="xai-compact-banner" id="xaiNarrativeText">Select a model and click Compute SHAP.</div>
+
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><h3 class="card-title">Local SHAP Contributions</h3></div><div class="chart-wrap tall"><canvas id="xaiLocalChart"></canvas></div></div>
+            <div class="card"><div class="card-header"><h3 class="card-title">Global Feature Importance</h3></div><div class="chart-wrap tall"><canvas id="xaiGlobalChart"></canvas></div></div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. CAMPUS SCENARIO LAB ==================== -->
+        <section id="view-simulator" class="view-panel">
+          <div class="grid-studio">
+            <div class="card">
+              <div class="card-header"><div><h3 class="card-title">Campus Scenario Lab</h3><p class="card-subtitle">Select preset crisis or customize parameters</p></div></div>
+              <div class="preset-chip-grid" id="labPresetChips">
+                <button type="button" class="preset-chip" data-preset="main_gate_closure">Main Gate Closure</button>
+                <button type="button" class="preset-chip active" data-preset="college_fest">College Fest</button>
+                <button type="button" class="preset-chip" data-preset="examination_crowd">Examination Crowd</button>
+                <button type="button" class="preset-chip" data-preset="blocked_walkway">Blocked Walkway</button>
+                <button type="button" class="preset-chip" data-preset="parking_full">Parking Full</button>
+                <button type="button" class="preset-chip" data-preset="shuttle_delay">Shuttle Delay</button>
+                <button type="button" class="preset-chip" data-preset="rain">Heavy Rain</button>
+                <button type="button" class="preset-chip" data-preset="pedestrian_surge">Pedestrian Surge</button>
+              </div>
+              <form id="scenarioLabForm">
+                <input type="hidden" id="labPreset" value="college_fest" />
+                <div class="form-group"><label for="labRoad">Focus Corridor</label><select id="labRoad"></select></div>
+                <div class="form-group"><label>Pedestrian Multiplier <span id="labPedMultVal" class="val-pill">1.6x</span></label><input type="range" id="labPedMult" min="0.6" max="2.5" step="0.1" value="1.6" /></div>
+                <div class="form-group"><label>Vehicle Multiplier <span id="labVehMultVal" class="val-pill">1.4x</span></label><input type="range" id="labVehMult" min="0.6" max="2.2" step="0.1" value="1.4" /></div>
+                <div class="form-group"><label>Event Attendance <span id="labEvVal" class="val-pill">1100</span></label><input type="range" id="labEvAtt" min="0" max="2500" step="100" value="1100" /></div>
+                <div class="form-grid">
+                  <div class="form-group"><label for="labHour">Hour</label><input type="number" id="labHour" min="7" max="21" value="14" /></div>
+                  <div class="form-group"><label for="labWeather">Weather</label><select id="labWeather"><option>Clear</option><option>Cloudy</option><option>Light Rain</option><option>Heavy Rain</option><option>Fog</option></select></div>
+                </div>
+                <button type="submit" id="labRunBtn" class="btn btn-emerald btn-block">Run Campus Simulation</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div><h3 class="card-title">Scenario Impact &amp; Alternative Routes</h3><p class="card-subtitle">Baseline vs Simulated ML impact across all 17 corridors</p></div>
+                <span class="badge badge-medium">Simulated Forecast</span>
+              </div>
+              <div id="scenarioLabOutput">
+                <div class="empty-state">Choose a campus preset and click <strong>Run Campus Simulation</strong>.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. PEDESTRIAN SAFETY (CONFLICT INTELLIGENCE) ==================== -->
+        <section id="view-safety" class="view-panel">
+          <div class="alert alert-info" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span><strong>Pedestrian Conflict Intelligence:</strong> Simulated ML risk estimates across gates, crosswalks, shuttle stops &amp; narrow walkways (not real accident records).</span>
+            <select id="safetyHourFilter" class="topbar-select">
+              <option value="">Latest State</option>
+              <option value="9">09:00 Morning</option>
+              <option value="13">13:00 Lunch Rush</option>
+              <option value="17">17:00 Evening</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Campus Conflict Zone Heatmap</h3></div>
+              <div id="safetyConflictMap" class="map-container" style="height:340px;"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Top Pedestrian-Vehicle Conflict Hotspots</h3></div>
+              <div class="chart-wrap tall"><canvas id="safetyHotspotChart"></canvas></div>
+            </div>
+          </div>
+          <div id="safetyZoneCards" class="route-cards-grid"></div>
+        </section>
+
+        <!-- ==================== 8. CAMPUS EVENTS ==================== -->
+        <section id="view-events" class="view-panel">
+          <div class="grid-studio">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Schedule Campus Event</h3></div>
+              <form id="campusEventForm">
+                <div class="form-group"><label for="evName">Event Name</label><input type="text" id="evName" placeholder="e.g. Annual Robotics Expo" required /></div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="evType">Category</label>
+                    <select id="evType"><option>College Fest</option><option>Examination</option><option>Seminar</option><option>Placement Drive</option><option>Sports Event</option><option>Cultural Event</option><option>Graduation</option><option>Workshop</option></select>
+                  </div>
+                  <div class="form-group"><label for="evBuilding">Building</label><select id="evBuilding"></select></div>
+                  <div class="form-group"><label for="evStart">Start</label><input type="time" id="evStart" value="10:00" /></div>
+                  <div class="form-group"><label for="evEnd">End</label><input type="time" id="evEnd" value="17:00" /></div>
+                </div>
+                <div class="form-group"><label for="evAtt">Expected Attendance</label><input type="number" id="evAtt" value="750" min="20" max="5000" required /></div>
+                <button type="submit" class="btn btn-emerald btn-block">Add Event &amp; Estimate Impact</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Event Mobility Impact</h3><p class="card-subtitle">Gate, parking &amp; nearby walkway demand surge</p></div>
+              <div class="chart-wrap sm" style="margin-bottom:14px;"><canvas id="eventsImpactChart"></canvas></div>
+              <div id="eventsListWrap" class="feed-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 9. DISRUPTION MANAGER ==================== -->
+        <section id="view-disruptions" class="view-panel">
+          <div class="grid-studio">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Log Pathway Disruption</h3></div>
+              <form id="disruptionForm">
+                <div class="form-group"><label for="disRoad">Campus Road / Walkway</label><select id="disRoad"></select></div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="disType">Status</label>
+                    <select id="disType"><option>Blocked</option><option>Under Maintenance</option><option>Temporarily Closed</option><option>Crowded</option><option>Unsafe</option></select>
+                  </div>
+                  <div class="form-group">
+                    <label for="disSeverity">Severity</label>
+                    <select id="disSeverity"><option>Critical</option><option selected>High</option><option>Moderate</option></select>
+                  </div>
+                </div>
+                <div class="form-group"><label for="disReason">Reason</label><input type="text" id="disReason" placeholder="e.g. Utility repair or stage setup" required /></div>
+                <div class="form-group"><label for="disHours">Expiry (Hours)</label><input type="number" id="disHours" value="6" min="1" max="72" /></div>
+                <button type="submit" class="btn btn-primary btn-block">Apply Disruption to Twin</button>
+              </form>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-header">
+                  <div><h3 class="card-title">Before-and-After Route Impact</h3><p class="card-subtitle">Main Gate to North Hostels detour recalculation</p></div>
+                  <button class="btn btn-secondary btn-sm" onclick="loadDisruptionImpact()">Recalculate</button>
+                </div>
+                <div id="disruptionImpactBox"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Active &amp; Scheduled Disruptions</h3></div>
+                <div id="disruptionsListWrap" class="feed-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 10. SHUTTLE INTELLIGENCE ==================== -->
+        <section id="view-shuttles" class="view-panel">
+          <div class="grid-studio">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Shuttle Delay Simulator</h3></div>
+              <form id="shuttleSimForm">
+                <div class="form-group">
+                  <label for="shRouteSelect">Shuttle Route</label>
+                  <select id="shRouteSelect"><option value="SH1">SH1 — Green Express Outer Loop</option><option value="SH2">SH2 — Academic &amp; Hostel Connector</option></select>
+                </div>
+                <div class="form-group"><label>Simulated Delay (min) <span id="shDelayVal" class="val-pill">4 min</span></label><input type="range" id="shDelay" min="0" max="25" value="4" /></div>
+                <div class="form-group">
+                  <label for="shCrowd">Crowd Level</label>
+                  <select id="shCrowd"><option>Low</option><option>Moderate</option><option selected>Crowded</option><option>Overcrowded</option></select>
+                </div>
+                <div class="form-group"><label for="shStop">Current Stop</label><select id="shStop"></select></div>
+                <button type="submit" class="btn btn-emerald btn-block">Update Shuttle Status</button>
+              </form>
+              <div id="shuttleCardsWrap" class="feed-list" style="margin-top:14px;"></div>
+            </div>
+            <div class="card" style="padding:0;overflow:hidden;">
+              <div id="shuttleMap" class="map-container tall"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 11. COMMUNITY REPORTS ==================== -->
+        <section id="view-reports" class="view-panel">
+          <div class="grid-studio">
+            <div class="card">
+              <div class="card-header"><div><h3 class="card-title">Submit Mobility Report</h3><p class="card-subtitle">Privacy-conscious • Aggregated only</p></div></div>
+              <form id="communityReportForm">
+                <div class="form-group">
+                  <label for="repCategory">Category</label>
+                  <select id="repCategory">
+                    <option>Blocked pathway</option><option>Crowded walkway</option><option>Parking problem</option>
+                    <option>Shuttle delay</option><option>Unsafe crossing</option><option>Accessibility obstacle</option><option>Road maintenance</option>
+                  </select>
+                </div>
+                <div class="form-group"><label for="repLocation">Campus Location</label><select id="repLocation"></select></div>
+                <div class="form-group"><label for="repDesc">Observation</label><input type="text" id="repDesc" placeholder="Short description of obstacle or crowd..." required /></div>
+                <div class="form-group"><label for="repPhoto">Optional Photo</label><input type="file" id="repPhoto" accept="image/*" /></div>
+                <button type="submit" class="btn btn-emerald btn-block">Submit Campus Report</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div><h3 class="card-title">Reports &amp; Admin Verification</h3><p class="card-subtitle">Verify or resolve student mobility reports</p></div>
+                <select id="repFilterStatus" class="topbar-select" onchange="loadCommunityReports()">
+                  <option value="">All Statuses</option><option>Pending</option><option>Verified</option><option>Resolved</option>
+                </select>
+              </div>
+              <div id="communityReportsList" class="feed-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 12. ANALYTICS & REPORTS ==================== -->
+        <section id="view-analytics" class="view-panel">
+          <div class="subtab-bar" id="analyticsSubtabs">
+            <button class="btn btn-primary btn-sm" data-subtab="trends">Mobility Trends &amp; Models</button>
+            <button class="btn btn-secondary btn-sm" data-subtab="parking">Smart Parking</button>
+            <button class="btn btn-secondary btn-sm" data-subtab="anomalies">Anomaly Detection</button>
+          </div>
+
+          <div id="subtab-trends">
+            <div class="filter-bar">
+              <div class="form-group"><label for="anlRoad">Road</label><select id="anlRoad"><option value="">All Roads</option></select></div>
+              <div class="form-group"><label for="anlDate">Date</label><select id="anlDate"><option value="">All Dates</option></select></div>
+              <div class="form-group"><label for="anlPeriod">Period</label><select id="anlPeriod"><option value="">All</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></div>
+              <div class="form-group"><label for="anlLevel">Level</label><select id="anlLevel"><option value="">All</option><option>Low</option><option>Medium</option><option>High</option><option>Severe</option></select></div>
+              <button class="btn btn-emerald" onclick="loadAnalytics()">Apply</button>
+              <button class="btn btn-secondary" onclick="exportAnalyticsCSV()">Download CSV</button>
+            </div>
+            <div class="grid-12-asym">
+              <div class="card"><div class="card-header"><h3 class="card-title">Peak Traffic &amp; Risk Trends</h3></div><div class="chart-wrap"><canvas id="anlHourlyChart"></canvas></div></div>
+              <div class="card"><div class="card-header"><h3 class="card-title">Congestion Split</h3></div><div class="chart-wrap"><canvas id="anlDistDonut"></canvas></div></div>
+            </div>
+            <div class="grid-2">
+              <div class="card"><div class="card-header"><h3 class="card-title">Road-Wise Comparison</h3></div><div class="chart-wrap"><canvas id="anlRoadChart"></canvas></div></div>
+              <div class="card"><div class="card-header"><h3 class="card-title">Parking Utilization</h3></div><div class="chart-wrap"><canvas id="anlParkingChart"></canvas></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h3 class="card-title">Model Evaluation Report</h3><p class="card-subtitle" id="evalStrategySubtitle">Temporal Holdout</p></div></div>
+              <div id="modelMetricsGrid" class="kpi-strip-6" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px;"></div>
+              <div class="grid-2" id="confusionMatricesWrap" style="margin-bottom:0;"></div>
+            </div>
+          </div>
+
+          <div id="subtab-parking" class="hidden">
+            <div class="kpi-strip-6" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px;">
+              <div class="kpi-card"><div class="kpi-label">Total Spaces</div><div class="kpi-value" id="pkTotalKpi">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">Occupied</div><div class="kpi-value" id="pkOccKpi">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">Available</div><div class="kpi-value" style="color:var(--emerald);" id="pkAvailKpi">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">Occupancy %</div><div class="kpi-value" id="pkPctKpi">—</div></div>
+            </div>
+            <div id="parkingAreasGrid" class="parking-grid"></div>
+            <div class="grid-studio">
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">+1h Parking Forecast</h3></div>
+                <form id="parkingPredictForm">
+                  <div class="form-group"><label for="pkArea">Zone</label><select id="pkArea"></select></div>
+                  <div class="form-grid">
+                    <div class="form-group"><label for="pkTotal">Total</label><input type="number" id="pkTotal" value="120" /></div>
+                    <div class="form-group"><label for="pkOccupied">Occupied</label><input type="number" id="pkOccupied" value="84" /></div>
+                    <div class="form-group"><label for="pkHour">Hour</label><input type="number" id="pkHour" value="11" /></div>
+                    <div class="form-group"><label for="pkDow">Day</label><select id="pkDow"><option value="0">Mon</option><option value="1" selected>Tue</option><option value="2">Wed</option><option value="3">Thu</option><option value="4">Fri</option><option value="5">Sat</option><option value="6">Sun</option></select></div>
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-group"><label for="pkHistPct">Hist %</label><input type="number" id="pkHistPct" value="68" /></div>
+                    <div class="form-group"><label for="pkWeather">Weather</label><select id="pkWeather"><option>Clear</option><option>Cloudy</option><option>Light Rain</option><option>Heavy Rain</option><option>Fog</option></select></div>
+                  </div>
+                  <button type="submit" id="pkSubmitBtn" class="btn btn-emerald btn-block">Predict +1h Occupancy</button>
+                </form>
+                <div id="parkingPredictResult" style="margin-top:12px;"></div>
+              </div>
+              <div class="card"><div class="card-header"><h3 class="card-title">Hourly Parking Trends</h3></div><div class="chart-wrap tall"><canvas id="parkingTrendChart"></canvas></div></div>
+            </div>
+          </div>
+
+          <div id="subtab-anomalies" class="hidden">
+            <div class="kpi-strip-6" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px;">
+              <div class="kpi-card"><div class="kpi-label">Anomalies</div><div class="kpi-value" id="anomTotalKpi">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">Critical</div><div class="kpi-value" id="anomCritKpi">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">High</div><div class="kpi-value" id="anomHighKpi">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">Normal</div><div class="kpi-value" id="anomNormKpi">—</div></div>
+            </div>
+            <div class="grid-3">
+              <div class="card"><div class="card-header"><h3 class="card-title">Severity</h3></div><div class="chart-wrap sm"><canvas id="anomSeverityChart"></canvas></div></div>
+              <div class="card"><div class="card-header"><h3 class="card-title">Timeline</h3></div><div class="chart-wrap sm"><canvas id="anomTimelineChart"></canvas></div></div>
+              <div class="card"><div class="card-header"><h3 class="card-title">By Road</h3></div><div class="chart-wrap sm"><canvas id="anomRoadChart"></canvas></div></div>
+            </div>
+            <div class="grid-studio" style="grid-template-columns:340px minmax(0,1fr);">
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Isolation Forest Check</h3></div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="fillAnomalySample('outlier')">Spike</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="fillAnomalySample('normal')">Normal</button>
+                </div>
+                <form id="anomalyDetectForm">
+                  <div class="form-group"><label for="anRoad">Road</label><select id="anRoad"></select></div>
+                  <div class="form-grid">
+                    <div class="form-group"><label for="anVehicles">Vehicles</label><input type="number" id="anVehicles" value="155" /></div>
+                    <div class="form-group"><label for="anPedestrians">Peds</label><input type="number" id="anPedestrians" value="220" /></div>
+                    <div class="form-group"><label for="anSpeed">Speed</label><input type="number" id="anSpeed" step="0.5" value="5.5" /></div>
+                    <div class="form-group"><label for="anOccupancy">Occ %</label><input type="number" id="anOccupancy" step="0.5" value="93" /></div>
+                    <div class="form-group"><label for="anVisibility">Vis</label><input type="number" id="anVisibility" value="320" /></div>
+                    <div class="form-group"><label for="anHour">Hour</label><input type="number" id="anHour" value="14" /></div>
+                  </div>
+                  <button type="submit" id="anSubmitBtn" class="btn btn-primary btn-block">Detect Anomaly</button>
+                </form>
+                <div id="anomalyLiveBadgeBox" style="margin-top:10px;"></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><h3 class="card-title">Anomaly Log</h3></div>
+                <div class="filter-bar" style="padding:8px;margin-bottom:10px;">
+                  <div class="form-group" style="min-width:120px;"><label for="anFilterRoad">Road</label><select id="anFilterRoad"><option value="">All</option></select></div>
+                  <div class="form-group" style="min-width:110px;"><label for="anFilterSeverity">Severity</label><select id="anFilterSeverity"><option value="">All</option><option>Critical</option><option>High</option><option>Moderate</option><option>Normal</option></select></div>
+                  <div class="form-group" style="min-width:120px;"><label for="anFilterType">Type</label><select id="anFilterType"><option value="">All</option><option>Sudden Bottleneck</option><option>Pedestrian Surge</option><option>Speed Drop Incident</option><option>Normal</option></select></div>
+                  <button class="btn btn-secondary btn-sm" onclick="loadAnomalyHistory()">Filter</button>
+                </div>
+                <div class="table-wrap"><table><thead><tr><th>Time</th><th>Road</th><th>Type</th><th>Severity</th><th>Score</th><th>Flow</th></tr></thead><tbody id="anomalyHistoryBody"></tbody></table></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 13. SETTINGS ==================== -->
+        <section id="view-settings" class="view-panel">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Route Weights &amp; Alert Thresholds</h3></div>
+              <form id="settingsForm">
+                <div class="form-grid">
+                  <div class="form-group"><label for="setWDist">Distance</label><input type="number" step="0.05" min="0" max="1" id="setWDist" /></div>
+                  <div class="form-group"><label for="setWCong">Congestion</label><input type="number" step="0.05" min="0" max="1" id="setWCong" /></div>
+                  <div class="form-group"><label for="setWRisk">Risk</label><input type="number" step="0.05" min="0" max="1" id="setWRisk" /></div>
+                  <div class="form-group"><label for="setWPed">Pedestrian</label><input type="number" step="0.05" min="0" max="1" id="setWPed" /></div>
+                  <div class="form-group"><label for="setCongThresh">Congestion Alert</label><input type="number" min="20" max="95" id="setCongThresh" /></div>
+                  <div class="form-group"><label for="setRiskThresh">Risk Alert</label><input type="number" min="20" max="95" id="setRiskThresh" /></div>
+                  <div class="form-group"><label for="setDefHour">Default Hour</label><input type="number" min="0" max="23" id="setDefHour" /></div>
+                  <div class="form-group"><label for="setDefWeather">Weather</label><select id="setDefWeather"><option>Clear</option><option>Cloudy</option><option>Light Rain</option><option>Heavy Rain</option><option>Fog</option></select></div>
+                </div>
+                <button type="submit" class="btn btn-emerald" style="margin-top:6px;">Save Settings</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Platform Architecture &amp; Disclosures</h3></div>
+              <div id="settingsAppInfo" class="feed-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Anomaly Investigation Drawer -->
+  <div id="anomalyDrawer" class="drawer-backdrop hidden">
+    <div class="drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="margin:0;font-size:16px;">Anomaly Investigation</h3>
+        <button id="closeDrawerBtn" class="btn btn-ghost btn-sm">Close</button>
+      </div>
+      <div id="anomalyDrawerBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="confirmTitle">Confirm Action</h3>
+      <p id="confirmMessage">Proceed?</p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="btn btn-secondary">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.__gmAuthFailed = false;
+    window.gm_authFailure = function () {
+      window.__gmAuthFailed = true;
+      if (typeof window.handleGoogleMapsFallback === 'function') {
+        window.handleGoogleMapsFallback();
+      }
+    };
+  </script>
+  {% if google_maps_api_key %}
+  <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places"></script>
+  {% endif %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/map_engine.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/digital_twin.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/predictions.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/simulator.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/routing.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/campus_ops.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/anomaly.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/parking.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

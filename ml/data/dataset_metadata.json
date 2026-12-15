@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-12-01T12:54:13.958639",
+  "random_seed": 42,
+  "synthetic_disclosure": "Synthetic campus mobility dataset generated mathematically for academic demonstration. Does not represent real sensor or police accident data.",
+  "traffic_rows": 8568,
+  "parking_rows": 2520,
+  "schedule_rows": 12240,
+  "roads_count": 17,
+  "parking_areas_count": 5,
+  "traffic_level_distribution": {
+    "Low": 5144,
+    "Medium": 2265,
+    "High": 657,
+    "Severe": 502
+  },
+  "risk_level_distribution": {
+    "Low Risk": 4628,
+    "Moderate Risk": 2202,
+    "High Risk": 1454,
+    "Critical Risk": 284
+  },
+  "crowd_level_distribution": {
+    "Low": 5168,
+    "Overcrowded": 4054,
+    "Moderate": 1692,
+    "Crowded": 1326
+  },
+  "injected_anomalies_count": 220,
+  "date_range": {
+    "start": "2026-11-01 00:00:00",
+    "end": "2026-11-21 23:00:00"
+  }
+}
